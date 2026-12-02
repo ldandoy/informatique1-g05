@@ -1,51 +1,110 @@
 #include <stdio.h>
 #include <conio.h>
 #include <stdlib.h>
+#include <windows.h>
+#include <unistd.h>
 
-#define LIGNES 5;
-#define COLS 5;
+#define LIGNES 6
+#define COLS 10
+#define START_X 3
+#define START_Y 3
 
-void generate_map(int chatx, int chaty) {
-	system("cls");
-	for(int i=0; i < 5; i++) {
-		for(int y=0; y < 5; y++) {
-			if (i==0 || i==4) {
-				printf("#");
-			} else if (y==0 || y==4) {
-				printf("#");
-			} else if (i==chatx && y==chaty) {
-				 printf("c");
-			} else {
-				printf(" ");
-			}
+void loading() {
+	system("clear");
+
+	printf("Starting.\n");
+	sleep(1);
+	system("clear");
+	printf("Starting..\n");
+	sleep(1);
+	system("clear");
+	printf("Starting...\n");
+	sleep(1);
+}
+
+void generate_map(char matrice[][COLS]) {
+	system("clear");
+	for(int i=0; i<LIGNES; i++) {
+		for(int j=0; j<COLS; j++) {
+			printf("%c", matrice[i][j]);
 		}
 		printf("\n");
 	}
 }
 
-int main() {
-	unsigned char touche;
-	int chatx_o=2, chaty_o=3;
+void generate_matrice(char matrice[][COLS]) {
+	for(int i=0; i<LIGNES; i++) {
+		for(int j=0; j<COLS; j++) {
+			if (i==0 || i==LIGNES-1) {
+				matrice[i][j] = '#';
+			} else if (j==0 || j==COLS-1) {
+				matrice[i][j] = '#';
+			} else if (i==START_X && j==START_Y) {
+				matrice[i][j] = 'c';
+			} else {
+				matrice[i][j] = ' ';
+			}
+		}
+	}
+}
 
-	printf("Starting...\n");
-	generate_map(chatx_o,chaty_o);
+int move(unsigned char touche, char matrice[][COLS], int *chatx, int *chaty) {
+	if (touche == 'e') {
+		if (matrice[*chatx-1][*chaty] != '#') {
+			matrice[*chatx][*chaty] = ' ';
+			*chatx = *chatx - 1;
+			matrice[*chatx][*chaty] = 'c';
+		}
+	}
+	if (touche == 's') {
+		if (matrice[*chatx][*chaty-1] != '#') {
+			matrice[*chatx][*chaty] = ' ';
+			*chaty = *chaty - 1;
+			matrice[*chatx][*chaty] = 'c';
+		}
+	}
+	if (touche == 'f') {
+		if (matrice[*chatx][*chaty+1] != '#') {
+			matrice[*chatx][*chaty] = ' ';
+			*chaty = *chaty + 1;
+			matrice[*chatx][*chaty] = 'c';
+		}
+	}
+	if (touche == 'c') {
+		if (matrice[*chatx+1][*chaty] != '#') {
+			matrice[*chatx][*chaty] = ' ';
+			*chatx = *chatx + 1;
+			matrice[*chatx][*chaty] = 'c';
+		}
+	}
+}
+
+int main() {
+	SetConsoleOutputCP(CP_UTF8);
+	unsigned char touche;
+	int chatx=START_X, chaty=START_Y;
+
+	char matrice[LIGNES][COLS] = {
+		{' ',' ',' ',' ',' '},
+		{' ',' ',' ',' ',' '},
+		{' ',' ',' ',' ',' '},
+		{' ',' ',' ',' ',' '},
+		{' ',' ',' ',' ',' '}
+	};
+
+	generate_matrice(matrice);
+
+	loading();
+
+	generate_map(matrice);
 
 	do {
 		if (kbhit()) {
-			generate_map(chatx_o,chaty_o);
 			touche = getch();
-			if (touche == 'e') {
-				chatx_o --;
-			}
-			if (touche == 's') {
-				chaty_o --;
-			}
-			if (touche == 'f') {
-				chaty_o ++;
-			}
-			if (touche == 'c') {
-				chatx_o ++;
-			}
+
+			move(touche, matrice, &chatx, &chaty);
+
+			generate_map(matrice);
 		}
 	} while(touche != 'q');
 
